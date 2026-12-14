@@ -1,0 +1,723 @@
+{
+  "fold_seed": 42,
+  "ids_verified_primary_bank": true,
+  "rows": 699689,
+  "reference_auc": 0.836351066017351,
+  "single_member_weight": 0.25,
+  "scores": [
+    {
+      "name": "portfolio_60_main_15_xgb_10_realmlp_15_fixed_epoch_gen",
+      "category": "fixed/internal stopping; single fold partition",
+      "oof_auc": 0.8369844236384524,
+      "blend_auc": 0.8369844236384524,
+      "delta": 0.0006333576211013936,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0006080590493031668,
+        0.0005357600648405736,
+        0.0006265975471998475,
+        0.0007413819314654457,
+        0.0006427276624477729
+      ],
+      "spearman_to_main": 0.9993990760952944
+    },
+    {
+      "name": "fixed_60_15_10_15",
+      "category": "includes scored-fold early stopping",
+      "oof_auc": 0.8369772675351965,
+      "blend_auc": 0.8369772675351965,
+      "delta": 0.0006262015178455371,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0005869363931848559,
+        0.0005428605368725803,
+        0.0006357639447108765,
+        0.0007294940687631035,
+        0.0006295488874525912
+      ],
+      "spearman_to_main": 0.99941347840305
+    },
+    {
+      "name": "dimitrios_three_fixed_orders",
+      "category": "ID, label and fold verified; checkpoint selection not audited",
+      "oof_auc": 0.8370332508730349,
+      "blend_auc": 0.8369591739956499,
+      "delta": 0.0006081079782989107,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0005608147422021537,
+        0.0005520338565448979,
+        0.0005857556689429222,
+        0.0006707296227579373,
+        0.0006693798896515446
+      ],
+      "spearman_to_main": 0.9923354963905863
+    },
+    {
+      "name": "goodpjw_2_seed_d256_fixed_epoch",
+      "category": "fixed 20 epochs; published CSV row order and AUC fingerprint",
+      "oof_auc": 0.837068794122931,
+      "blend_auc": 0.8369268971648618,
+      "delta": 0.000575831147510808,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0005405090750476571,
+        0.0005063212291805952,
+        0.0005566078864632784,
+        0.0006668246082404128,
+        0.0005985973057396343
+      ],
+      "spearman_to_main": 0.993167566062837
+    },
+    {
+      "name": "goodpjw_gtf_big_s21",
+      "category": "fixed 20 epochs; published CSV row order and AUC fingerprint",
+      "oof_auc": 0.8369361777026673,
+      "blend_auc": 0.8369199270816899,
+      "delta": 0.0005688610643389547,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0005653759147757897,
+        0.0004852865564890507,
+        0.000554853161119917,
+        0.0006533073577190684,
+        0.0005757144330329478
+      ],
+      "spearman_to_main": 0.9927267502284529
+    },
+    {
+      "name": "goodpjw_gtf_big_s22",
+      "category": "fixed 20 epochs; published CSV row order and AUC fingerprint",
+      "oof_auc": 0.8369404670856001,
+      "blend_auc": 0.8369174789344874,
+      "delta": 0.0005664129171364385,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0005006284919781834,
+        0.000511313939514535,
+        0.000543426149482551,
+        0.000664521400303375,
+        0.0006055962387009339
+      ],
+      "spearman_to_main": 0.9927742735445627
+    },
+    {
+      "name": "gen_tf_20epoch_three_seed_mean",
+      "category": "scored-fold early stopping",
+      "oof_auc": 0.8370926772233718,
+      "blend_auc": 0.8369130009757889,
+      "delta": 0.0005619349584379263,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0005054152093681985,
+        0.0005159393539553303,
+        0.000568668219185553,
+        0.0006449987716224959,
+        0.000570852957299528
+      ],
+      "spearman_to_main": 0.9934798333492293
+    },
+    {
+      "name": "dimitrios_m019_r1b_causal_rev",
+      "category": "ID, label and fold verified; checkpoint selection not audited",
+      "oof_auc": 0.8353335142525569,
+      "blend_auc": 0.8369119801137673,
+      "delta": 0.0005609140964163428,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0005643428077912738,
+        0.0005204670090328545,
+        0.0005797289938777039,
+        0.0005666603748859522,
+        0.0005645390441161302
+      ],
+      "spearman_to_main": 0.9858437215508327
+    },
+    {
+      "name": "gen_tf_d256_e20_b",
+      "category": "scored-fold early stopping",
+      "oof_auc": 0.8368270582934112,
+      "blend_auc": 0.8369020613050226,
+      "delta": 0.0005509952876716628,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00045403184065806457,
+        0.0005181431293139749,
+        0.0005683986911383387,
+        0.000644784406051313,
+        0.0005614229373279711
+      ],
+      "spearman_to_main": 0.9925922932942235
+    },
+    {
+      "name": "gen_tf_d256_e20_c",
+      "category": "scored-fold early stopping",
+      "oof_auc": 0.8368092950302894,
+      "blend_auc": 0.8368953571104683,
+      "delta": 0.0005442910931172662,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0005004643959041211,
+        0.00048520625415515717,
+        0.0005540271204985681,
+        0.0006449575743303626,
+        0.0005442712571065433
+      ],
+      "spearman_to_main": 0.9924235901718833
+    },
+    {
+      "name": "gen_tf_d256_e20_a",
+      "category": "scored-fold early stopping",
+      "oof_auc": 0.8367645376623717,
+      "blend_auc": 0.8368857160609915,
+      "delta": 0.0005346500436405055,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0005127653169172408,
+        0.00048333311492854136,
+        0.0005427600102158037,
+        0.0006078807096234762,
+        0.0005414351634995818
+      ],
+      "spearman_to_main": 0.9925439225041427
+    },
+    {
+      "name": "goodpjw_gtf_e20_s13",
+      "category": "fixed 20 epochs; published CSV row order and AUC fingerprint",
+      "oof_auc": 0.8368335976465195,
+      "blend_auc": 0.8368718079454058,
+      "delta": 0.0005207419280548464,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00046596022866940423,
+        0.00047097074517288284,
+        0.0005145433563653601,
+        0.0005913728149934405,
+        0.0005503453086241894
+      ],
+      "spearman_to_main": 0.9930829484352225
+    },
+    {
+      "name": "goodpjw_gtf_e20_s14",
+      "category": "fixed 20 epochs; published CSV row order and AUC fingerprint",
+      "oof_auc": 0.8368635534228811,
+      "blend_auc": 0.8368698859333868,
+      "delta": 0.000518819916035862,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0004946026746598386,
+        0.0004765395374685122,
+        0.0004820090168166091,
+        0.0005689433333062599,
+        0.0005657624433528241
+      ],
+      "spearman_to_main": 0.9932464429726142
+    },
+    {
+      "name": "goodpjw_gtf_e20_s12",
+      "category": "fixed 20 epochs; published CSV row order and AUC fingerprint",
+      "oof_auc": 0.8368544879742892,
+      "blend_auc": 0.8368672660527776,
+      "delta": 0.0005162000354266283,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00047630351843441776,
+        0.0004546819404233071,
+        0.0004900348079412975,
+        0.0005742270605936239,
+        0.0005774168573129401
+      ],
+      "spearman_to_main": 0.9932785682859832
+    },
+    {
+      "name": "goodpjw_gtf_e20_s11",
+      "category": "fixed 20 epochs; published CSV row order and AUC fingerprint",
+      "oof_auc": 0.8368326096033567,
+      "blend_auc": 0.836863614947767,
+      "delta": 0.000512548930415968,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00045703968677890394,
+        0.00046243984417293493,
+        0.0005335765053544606,
+        0.0005826417820871121,
+        0.0005218628705762063
+      ],
+      "spearman_to_main": 0.9932122395356421
+    },
+    {
+      "name": "gen_tf_d320_e10",
+      "category": "scored-fold early stopping",
+      "oof_auc": 0.8367410520262406,
+      "blend_auc": 0.8368528754999696,
+      "delta": 0.0005018094826185759,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0004692114257761615,
+        0.00045387437825539223,
+        0.0004905427915017357,
+        0.0005732652085600476,
+        0.0005332306376261142
+      ],
+      "spearman_to_main": 0.9929973124256141
+    },
+    {
+      "name": "dimitrios_m018_r1b_causal",
+      "category": "ID, label and fold verified; checkpoint selection not audited",
+      "oof_auc": 0.8358167391975719,
+      "blend_auc": 0.8368527518915788,
+      "delta": 0.0005016858742278307,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0004206746002375361,
+        0.0004264724287557087,
+        0.0004285932362033673,
+        0.0006203722173953041,
+        0.0006092252374638729
+      ],
+      "spearman_to_main": 0.9892335052132107
+    },
+    {
+      "name": "gen_tf_d256_e10",
+      "category": "scored-fold early stopping",
+      "oof_auc": 0.8367354610194414,
+      "blend_auc": 0.8368394445147271,
+      "delta": 0.0004883784973761518,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00046498961784902093,
+        0.0004237138690108555,
+        0.00047511370731956326,
+        0.0005425456446447319,
+        0.0005389726535636186
+      ],
+      "spearman_to_main": 0.9932825594333481
+    },
+    {
+      "name": "dimitrios_m021_r1b_causal_csv_order",
+      "category": "ID, label and fold verified; checkpoint selection not audited",
+      "oof_auc": 0.8352718047500837,
+      "blend_auc": 0.8368158197406006,
+      "delta": 0.0004647537232496113,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0004153327493209291,
+        0.00041512920036113066,
+        0.00047005132819499806,
+        0.0005195320691454564,
+        0.0005038271587144427
+      ],
+      "spearman_to_main": 0.9872032426927091
+    },
+    {
+      "name": "dimitrios_m028_r1b_causal_perm4",
+      "category": "ID, label and fold verified; checkpoint selection not audited",
+      "oof_auc": 0.8355743808501649,
+      "blend_auc": 0.836794445111218,
+      "delta": 0.00044337909386704677,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0003322837263139977,
+        0.00045930665658300285,
+        0.0004199044479780145,
+        0.0004816267199101443,
+        0.0005193242473314763
+      ],
+      "spearman_to_main": 0.9890187383386572
+    },
+    {
+      "name": "gen_tf_d192_e10",
+      "category": "scored-fold early stopping",
+      "oof_auc": 0.8365237899667903,
+      "blend_auc": 0.8367866750159955,
+      "delta": 0.00043560899864447666,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00040287785731096815,
+        0.0003727239817377104,
+        0.0004808830738732839,
+        0.0004613255322327703,
+        0.00045567746067909365
+      ],
+      "spearman_to_main": 0.9932671018236501
+    },
+    {
+      "name": "realmlp_tokens_5seeds_exact",
+      "category": "fixed/internal",
+      "oof_auc": 0.8364315696023488,
+      "blend_auc": 0.8367279380432422,
+      "delta": 0.00037687202589120616,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00038007478756763025,
+        0.00030584749966622304,
+        0.00037937992852299374,
+        0.0004486503822941357,
+        0.00036954791990573277
+      ],
+      "spearman_to_main": 0.9936208678133226
+    },
+    {
+      "name": "dimitrios_m016_xgb_b4_bin4096_npt5",
+      "category": "ID, label and fold verified; checkpoint selection not audited",
+      "oof_auc": 0.8368709458149366,
+      "blend_auc": 0.836704686119281,
+      "delta": 0.0003536201019299634,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00033617140670350043,
+        0.00027273989476250815,
+        0.00034938480851665066,
+        0.0004581844132685031,
+        0.00034560399974470357
+      ],
+      "spearman_to_main": 0.9959215148449383
+    },
+    {
+      "name": "dimitrios_m011_realmlp_b4_k3",
+      "category": "ID, label and fold verified; checkpoint selection not audited",
+      "oof_auc": 0.8367488506180082,
+      "blend_auc": 0.8366999362109507,
+      "delta": 0.00034887019359974847,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00036850706177860015,
+        0.0002637278780392993,
+        0.0003527385474041411,
+        0.0004055726781122537,
+        0.0003493042238055244
+      ],
+      "spearman_to_main": 0.9954794525738954
+    },
+    {
+      "name": "dimitrios_m022_lgbm_b4_d2_bin4096",
+      "category": "ID, label and fold verified; checkpoint selection not audited",
+      "oof_auc": 0.8368102455272814,
+      "blend_auc": 0.8366997043282574,
+      "delta": 0.00034863831090636843,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00031548447803231294,
+        0.0002555279623119855,
+        0.000340165692436889,
+        0.00045786740359643474,
+        0.000365922412578934
+      ],
+      "spearman_to_main": 0.995758952469382
+    },
+    {
+      "name": "xgb_realmlp_ebm_pack",
+      "category": "fixed/internal",
+      "oof_auc": 0.8369515255117557,
+      "blend_auc": 0.836653805911468,
+      "delta": 0.000302739894116999,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00029361850161324643,
+        0.00024275360666881074,
+        0.0003184309786431472,
+        0.0003577921982886867,
+        0.00029719872858102736
+      ],
+      "spearman_to_main": 0.9972012456616914
+    },
+    {
+      "name": "realmlp_tokens_gpjw",
+      "category": "scored-fold early stopping",
+      "oof_auc": 0.8361878187577507,
+      "blend_auc": 0.8366314331139555,
+      "delta": 0.00028036709660450576,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00031139080469921865,
+        0.00022104928233956933,
+        0.00032181509180528867,
+        0.00027464628703177674,
+        0.00027049273326007484
+      ],
+      "spearman_to_main": 0.9942463071402603
+    },
+    {
+      "name": "xgb_d3_value_te",
+      "category": "fixed/internal",
+      "oof_auc": 0.8365019839858809,
+      "blend_auc": 0.836594676341372,
+      "delta": 0.00024361032402098193,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00022950302327062744,
+        0.00019920006466844775,
+        0.0002505256215874496,
+        0.00028736158687403535,
+        0.0002450094388882773
+      ],
+      "spearman_to_main": 0.9962214322619847
+    },
+    {
+      "name": "ebm_ga2m_30pairs",
+      "category": "fixed/internal",
+      "oof_auc": 0.8363957716292303,
+      "blend_auc": 0.836543775506557,
+      "delta": 0.00019270948920602216,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00017488731104498,
+        0.00012903083776061308,
+        0.00023238694262028847,
+        0.000240379566433635,
+        0.00018537012268016184
+      ],
+      "spearman_to_main": 0.9967666679435914
+    },
+    {
+      "name": "xgb_d2_te_lrstart",
+      "category": "scored-fold early stopping",
+      "oof_auc": 0.8363524277276593,
+      "blend_auc": 0.836539922865823,
+      "delta": 0.00018885684847202988,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00022312876365060408,
+        0.00010538494265055487,
+        0.00020766158471774432,
+        0.00024647257612187,
+        0.00015760482562288125
+      ],
+      "spearman_to_main": 0.9965192566657396
+    },
+    {
+      "name": "xgb_d3_value_te_lrstart",
+      "category": "fixed/internal",
+      "oof_auc": 0.8364992899276683,
+      "blend_auc": 0.836538216564481,
+      "delta": 0.00018715054713003276,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00018090754211408377,
+        0.00013783581411819235,
+        0.00020656845995625783,
+        0.00021262550929646018,
+        0.000189572066119581
+      ],
+      "spearman_to_main": 0.9971493355380037
+    },
+    {
+      "name": "xgb_d2_pairkeys5",
+      "category": "scored-fold early stopping",
+      "oof_auc": 0.8362449185512649,
+      "blend_auc": 0.836538054397423,
+      "delta": 0.00018698838007202845,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0002065903233843258,
+        0.00013815143720485867,
+        0.00022383152189997535,
+        0.0001949867839086128,
+        0.00016536174937820114
+      ],
+      "spearman_to_main": 0.9959559019137851
+    },
+    {
+      "name": "catboost_raw",
+      "category": "scored-fold early stopping",
+      "oof_auc": 0.8359152923937249,
+      "blend_auc": 0.8364719886104243,
+      "delta": 0.00012092259307328046,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00010492337879985936,
+        7.696420093017409e-05,
+        0.00015761141339831752,
+        0.00014944492304680423,
+        0.00010708130013037387
+      ],
+      "spearman_to_main": 0.9958551731957135
+    },
+    {
+      "name": "zhurunda_xgb_depth3",
+      "category": "row order + AUC check; no IDs",
+      "oof_auc": 0.835785648579991,
+      "blend_auc": 0.8364701576532814,
+      "delta": 0.00011909163593037952,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0001321525037113469,
+        7.420843431005242e-05,
+        0.00014151828472686034,
+        0.0001407313466204041,
+        0.00010443199835896699
+      ],
+      "spearman_to_main": 0.9951455648074994
+    },
+    {
+      "name": "xgb_d4_raw_lrstart",
+      "category": "scored-fold early stopping",
+      "oof_auc": 0.8361134583812888,
+      "blend_auc": 0.8364668851522105,
+      "delta": 0.00011581913485947393,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.0001047313514794812,
+        7.218865603864089e-05,
+        0.00014032461064217294,
+        0.00012547159029141497,
+        0.00013372863932337165
+      ],
+      "spearman_to_main": 0.9967548901627011
+    },
+    {
+      "name": "zhurunda_lgb_shallow",
+      "category": "row order + AUC check; no IDs",
+      "oof_auc": 0.8358204843390868,
+      "blend_auc": 0.836455068142576,
+      "delta": 0.00010400212522498897,
+      "folds_better": 5,
+      "fold_deltas": [
+        0.00013105829712478645,
+        6.941089356193864e-05,
+        0.00012186124115176611,
+        0.00012520171311469763,
+        7.00518263199168e-05
+      ],
+      "spearman_to_main": 0.995537825577163
+    },
+    {
+      "name": "zhurunda_cat_depth5",
+      "category": "row order + AUC check; no IDs",
+      "oof_auc": 0.8355791676552715,
+      "blend_auc": 0.8364350030694474,
+      "delta": 8.393705209641666e-05,
+      "folds_better": 5,
+      "fold_deltas": [
+        5.56610391305723e-05,
+        3.935966531987134e-05,
+        0.00015778143951117318,
+        0.00010426126914930833,
+        6.015569961881351e-05
+      ],
+      "spearman_to_main": 0.9950211906248423
+    },
+    {
+      "name": "zhurunda_lgb_mid",
+      "category": "row order + AUC check; no IDs",
+      "oof_auc": 0.8354632822891623,
+      "blend_auc": 0.8364243887383116,
+      "delta": 7.332272096061132e-05,
+      "folds_better": 5,
+      "fold_deltas": [
+        4.721358272963272e-05,
+        2.124415704096716e-05,
+        0.00014376214063249737,
+        0.0001063584906251247,
+        4.8579493828970755e-05
+      ],
+      "spearman_to_main": 0.9945698319479827
+    },
+    {
+      "name": "zhurunda_lgb_lr_init_3way",
+      "category": "row order + AUC check; no IDs",
+      "oof_auc": 0.8359102272288349,
+      "blend_auc": 0.8364171026444446,
+      "delta": 6.603662709359082e-05,
+      "folds_better": 5,
+      "fold_deltas": [
+        6.781532109867427e-05,
+        5.379243873138151e-05,
+        7.422250794364427e-05,
+        9.783937938279141e-05,
+        3.6776344687572404e-05
+      ],
+      "spearman_to_main": 0.9966917278123723
+    },
+    {
+      "name": "xgb_d1_raw_lrstart",
+      "category": "scored-fold early stopping",
+      "oof_auc": 0.8355460700806896,
+      "blend_auc": 0.8364092208533787,
+      "delta": 5.8154836027668466e-05,
+      "folds_better": 5,
+      "fold_deltas": [
+        2.8493362961734547e-05,
+        2.209431436017706e-05,
+        5.173437248451318e-05,
+        0.0001492637247871853,
+        3.4057912479790176e-05
+      ],
+      "spearman_to_main": 0.9953751349279257
+    },
+    {
+      "name": "zhurunda_tab_resnet_mlp",
+      "category": "row order + AUC check; no IDs",
+      "oof_auc": 0.8314769081275937,
+      "blend_auc": 0.8360203447782898,
+      "delta": -0.00033072123906119355,
+      "folds_better": 0,
+      "fold_deltas": [
+        -0.00031286173397471195,
+        -0.0002876719392073124,
+        -0.00024252636431199015,
+        -0.00039867143341199007,
+        -0.0003569668787839486
+      ],
+      "spearman_to_main": 0.9834610515518146
+    },
+    {
+      "name": "zhurunda_linear_ohe",
+      "category": "row order + AUC check; no IDs",
+      "oof_auc": 0.8313126859174605,
+      "blend_auc": 0.8359066808788278,
+      "delta": -0.0004443851385231845,
+      "folds_better": 0,
+      "fold_deltas": [
+        -0.00042019243709301435,
+        -0.0005012730054938519,
+        -0.0003914776181116464,
+        -0.0004516120486465214,
+        -0.0004721895097927753
+      ],
+      "spearman_to_main": 0.9845847286771777
+    }
+  ],
+  "sources": {
+    "Georgy Mamarin": {
+      "dataset": "georgymamarin/s6e12-oof-test-predictions-16-models-one-split",
+      "license": "Apache-2.0",
+      "checks": "all IDs and folds, published pooled AUC"
+    },
+    "GoodPJW": {
+      "dataset": "goodpjw2008/s6e12-attrition-series-artifacts",
+      "license": "CC0-1.0",
+      "checks": "published CSV row order and seed42 fold recipe, count, published AUC fingerprints"
+    },
+    "Dimitrios Tsiakoulias": {
+      "dataset": "dimitriostsiakoulias/s6e12-attrition-oof-test-predictions",
+      "license": "CC0-1.0",
+      "checks": "all IDs, labels, folds, published AUC fingerprints"
+    },
+    "ZhuRunda": {
+      "dataset": "zhurunda/s6e12-attrition-oof-bank",
+      "license": "CC BY 4.0",
+      "checks": "published CSV row order, exact fold vector and published AUC fingerprints"
+    }
+  },
+  "source_sha256": {
+    "dimitrios/members.csv": "c12b9d9a1966e2b1f2c779e4c325e54b7d64eeeed739af26171eb858e340dcd6",
+    "dimitrios/oof_predictions.parquet": "192a33d2d78264de8bb2f1b1bbebe24556c67d40244bedcd4a4bc262d2e5ba04",
+    "georgy/models.csv": "d8da6328a294072c8e6d82ba697c00a1218583cc2a09498c7d401e5974bd1696",
+    "georgy/oof.parquet": "745e92f4b54ceea44f6023c4802b6ace39b1e17feb0cf408bc3ebdd1243ecca0",
+    "goodpjw/gentf_member.py": "dda12b8c8e2ec60b6c5d90b18c1b3dc26f075108b5c9511199ade620651d5705",
+    "goodpjw/gtf_big_s21_oof.npy": "d813981a982f602f4e7dad5ad9d2c0768331ee8f755d46a0469ab59822b120d6",
+    "goodpjw/gtf_big_s22_oof.npy": "e154592be900b273556c36f164b05c3d1ca3aefc04afbb1001abdbad680b3096",
+    "goodpjw/gtf_e20_s11_oof.npy": "f8a10f880613c71408b6dd83dcedfb8e1e097029e572ffad6e3efcc339fd49f9",
+    "goodpjw/gtf_e20_s12_oof.npy": "2fb878bce473e17848765d33658cb184f964b053337302bae19634e6494f2c6e",
+    "goodpjw/gtf_e20_s13_oof.npy": "93ec4b2dc6b273b3d08c802fbc02ee5c52c2099ebd0ca411f4f49f970a3c1069",
+    "goodpjw/gtf_e20_s14_oof.npy": "aafa51f5424c8d0ca941c760fba05fb1cbeac2af08b09f23fa0deca09bef10c1",
+    "zhurunda/oof_predictions.parquet": "61cad930348a92a3e7a672e85aa44a6a23a6b0074fc7652b64213433c2d8cad4"
+  },
+  "portfolio_weights": {
+    "main": 0.6,
+    "georgy_fixed_xgb": 0.15,
+    "georgy_fixed_realmlp": 0.1,
+    "goodpjw_two_seed_fixed_gen": 0.15
+  }
+}

@@ -1,0 +1,29 @@
+# Competition data, generated predictions, and model runs.
+/data/
+/submissions/
+/artifacts/*
+!/artifacts/runs/
+/artifacts/runs/*
+!/artifacts/runs/public_oof_vs_gentf_60.json
+!/artifacts/runs/public_oof_diversity_seed42.json
+!/artifacts/runs/kaggle_code_cpu_ablation_comparison.json
+
+# Local tracker state and output.
+/logs/kaggle_watch/
+
+# Python and notebook caches.
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.DS_Store
+
+# Local credentials.
+.env
+.env.*
+.kaggle/
+kaggle.json
+*.pem
+*.key
