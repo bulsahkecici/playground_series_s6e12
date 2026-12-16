@@ -224,3 +224,152 @@ Bu araştırmadaki yerel ölçümler arşivlenmiş OOF dosyalarıyla yapıldı. 
 | 6 | Finalist | Geçen üyeleri ayrı ayrı ve birlikte ölç. Tam test kimliklerini, skor aralığını ve çıktı hash'ini denetle. |
 
 Pilotun model sırası, daha az doğrudan bağlam alanlarını önce ve önceden seçilmiş yedi sürücüyü sona yerleştiriyor. Dimitrios'un yönünü yerel GenTF ile sınayan bir tasarım. 19 dosyalı Colab paketinde veri hash'leri, iki kayıtlı bölünme, finalist OOF tahminleri ve on katın sabit ayarları doğrulandı. Her tamamlanan kat için kimlik eşlemesi ve AUC yeniden hesaplanıyor. Colab çıktıyı kat başına arşivler ve geçiş ölçütünü kendisi uygular. [Colab pilotu](../notebooks/fixed_order_colab.ipynb) · [Yerel giriş noktası](../src/fixed_order_experiment.py)
+
+### Ters sıralı GenTF tamamlandı
+
+14 Aralık'ta Colab Tesla T4 koşusunun on katı içe aktarıldı. Çıktı hash'leri, model ayarları, kat kimlikleri ve OOF etiketleri yerel referansla eşleşti. Her bölünmede **699.689** satırın AUC'si yeniden hesaplandı.
+
+| Bölünme | Mevcut %60 GenTF karışımı | %10 ters sıralı üye eklenince | AUC farkı | Kazanan kat |
+|---|---:|---:|---:|---:|
+| Seed 7 | 0,837358181 | 0,837387831 | **+0,000029650** | **5/5** |
+| Seed 42 | 0,837334403 | 0,837389291 | **+0,000054888** | **5/5** |
+
+Önceden sabitlenen ölçüt iki bölünmede de karşılandı. Seed 42 test tahmini yerelde tekrar üretildi. **299.867** kimliğin sırası ve bütün tahmin sıraları ZIP'teki CSV ile eşleşti. İki adayın en yüksek puanlı %10'luk grupları **%99,38** örtüşüyor. Aday CSV `submissions/gentf_fixed_order_10_finalist_90_rank_seed42.csv`. Eşli sonuçlar ve SHA-256 `artifacts/runs/gentf_fixed_order/verification.json` dosyasında. Sıradaki deney, aynı pilot katlarda HALNet'in %10 katkısı.
+
+Doğrulanmış CSV, 14 Aralık'ta **59869824** numarasıyla Kaggle'a gönderildi ve **0,83857 public ROC AUC** aldı. Önceki en iyi gönderime fark **+0,00006**. 16.37 İstanbul saati anlık tablosunda sıra **548 / 1.739**, ilk 10 eşiği **0,83911** ve aradaki fark **0,00054**. [Public sıralama](https://www.kaggle.com/competitions/playground-series-s6e12/leaderboard)
+
+### 14 Aralık yığın ön ölçümü ve bağımsız denetim
+
+| Yöntem | Seed 42 OOF | Eşli fark | Kat | Seed 7 OOF | Eşli fark | Kat |
+|---|---:|---:|---:|---:|---:|---:|
+| Logit L2 | 0,837338532 | +0,000004129 | 4/5 | 0,837357739 | −0,000000442 | 3/5 |
+| Normal sıra L2 | 0,837338039 | +0,000003636 | 4/5 | 0,837357645 | −0,000000536 | 3/5 |
+| Hill climbing | 0,837339523 | +0,000005120 | 4/5 | 0,837359368 | +0,000001187 | 3/5 |
+
+Farklar arşivdeki sabit %60/%40 karışıma göre. Hiçbir arşiv yığını iki bölünmenin geçiş ölçütünü karşılamadı. Seed 7 arşivinde GenTF test tahmini bulunmuyor. Özetler `artifacts/runs/stack_screen_seed42/summary.json` ve `artifacts/runs/stack_screen_seed7/summary.json` altında.
+
+Bağımsız denetim global OOF sıra dönüşümündeki dolaylı etkiyi belirledi. Kat içi dönüşümle yeniden hesaplanan sabit karışım seed 42’de **0,837339063**, seed 7’de **0,837359088** aldı. Ters sıralı kontrolün artışı **+0,000054636** ve **+0,000029968**, her iki bölünmede **5/5**. [Bağımsız denetim](leak_audit.md)
+
+**TabM, seed 42 kat 0.** MPS’te üç tohum ve 10 sabit epoch tamamlandı. Tek-model AUC **0,833241399**, aynı OOF satırlarında GenTF ile Spearman **0,981288757**. Sabit karışıma %10 normal sıra ağırlığıyla katkı **−0,000048019**. Seed 42’nin kalan dört katı çalıştırılıyor. Kat ölçümleri `artifacts/runs/tabm_seed42_folds/fold0/metrics.json` altında.
+
+**TabM, seed 42 tam OOF.** 699.689 OOF ve 299.867 test tahmini doğrulandı. Üç tohumlu TabM’nin AUC’si **0,833011963**, GenTF ile Spearman **0,981194488**. Kat içi sabit %10 sıra karışımı **0,837273105**, marjinal fark **−0,000065958**, kazanan kat **0/5**. Ölçümler `artifacts/runs/tabm_seed42/metrics.json` altında.
+
+TabM eklenince normal sıra L2 ön ölçümü aynı TabM’siz yığına göre **+0,000003404** ve **4/5** kat kazandı. Logit L2’nin marjinal farkı **+0,000003355**, kazanan kat **3/5**. Hill climbing TabM’ye ağırlık vermedi. Normal sıra L2 aynı ayarlarla seed 7’ye taşındı. Ön ölçüm `artifacts/runs/stack_screen_tabm_seed42/` altında.
+
+**TabM, seed 7 doğrulaması.** 699.689 OOF ve 299.867 test tahmini doğrulandı. Tek-model AUC **0,832852504**, GenTF ile Spearman **0,980195429**. Normal sıra L2’nin TabM’siz yığına marjinal katkısı **+0,000000311** ve **3/5** kat. Birleşik AUC **0,837357956**, sabit referansa fark **−0,000000225**. TabM iki bölünmeli geçiş ölçütünü karşılamadı. Ölçümler `artifacts/runs/stack_screen_tabm_seed7/normal/metrics.json` altında.
+
+### 15 Aralık eşli maskeli GenTF pilotu
+
+Seed 42 kat 0’ın denetimli ve maskeli kolları aynı Colab T4 üzerinde 20 epoch tamamladı. Drive’dan iki OOF ve iki test çıktısı alındı. Her kolda 139.938 doğrulama kimliği ve etiketi ile 299.867 test kimliği eşleşti. 39 alan LLR toplamı ve sınıf öncülü model skorunu yeniden üretti.
+
+| Karşılaştırma | Denetimli T4 | Maskeli T4 | Eşli fark |
+|---|---:|---:|---:|
+| Tek GenTF | 0,836872166 | 0,836931175 | +0,000059009 |
+| %60 GenTF karışımı | 0,837324399 | 0,837326495 | +0,000002096 |
+
+Önceden belirlenen aynı cihaz ölçütü geçti. Maskeli karışım arşivdeki 0,837344582 kontrolünün **0,000018088** altında kaldı. Bu fark nedeniyle deney yalnız ikinci pilot katına genişletiliyor. Eşli ölçüm ve çıktı hash’leri `artifacts/runs/gentf_pilot_colab_t4_seed42/paired_pilot.json` altında.
+
+### 15 Aralık kat 2 GenTF doğrulaması
+
+Kaggle T4’te iki kolun 20 epoch çıktısı doğrulandı. Her kolda 139.938 OOF kimliği ve etiketi, 299.867 test kimliği ve 39 token LLR toplamı eşleşti.
+
+| Karşılaştırma | Denetimli T4 | Maskeli T4 | Eşli fark |
+|---|---:|---:|---:|
+| Tek GenTF | 0,835905184 | 0,836079323 | +0,000174140 |
+| %60 GenTF karışımı | 0,836351017 | 0,836394077 | +0,000043060 |
+
+Maskeli karışım kat 2’de arşivdeki kontrole göre **+0,000041975** kazandı. İki pilot da aynı cihaz geçiş ölçütünü karşıladı. Seed 42 model tohumu 21 için kat 1, 3 ve 4 hazırlandı. İlk iki pilotun dosyaları tekrar eğitim gerektirmeden aynı OOF derlemesine bağlandı. [Kaggle kat 2](https://www.kaggle.com/code/bulsahkecici/s6e12-gentf-masked-fold-2) · Eşli ölçüm `artifacts/runs/gentf_pilot_kaggle_t4_seed42/paired_pilot.json`.
+
+### 15 Aralık maskeli GenTF tam OOF
+
+Colab ZIP’lerinden kat 1, 3 ve 4 içe aktarıldı. Beş katta toplam 699.689 OOF ve 299.867 test kimliği, kaydedilmiş etiketler, dosya hash’leri ve 39 token LLR toplamı doğrulandı.
+
+| Karşılaştırma | Maskeli varyant OOF | Referans OOF | Eşli fark | Kazanan kat |
+|---|---:|---:|---:|---:|
+| Tek GenTF, model 21 | 0,836982790 | 0,836978259 | +0,000004531 | 3/5 |
+| %60 GenTF karışımı, arşivdeki denetimli model 22 korunarak | 0,837332726 | 0,837339063 | −0,000006337 | 2/5 |
+
+Karışımın kat 0–4 AUC farkları sırasıyla **−0,000018088**, **−0,000051377**, **+0,000041975**, **+0,000012200** ve **−0,000017519**. İki olumlu pilot tam OOF’a taşınmadı. Maskeli varyant seed 7’ye taşınmayacak. Sıradaki deney Colab’da üçüncü denetimli model tohumu 23 ve mevcut iki tohuma eşli katkısı. Tam tahminler ve hash’ler `artifacts/runs/gentf_masked_model21_seed42/` ve `artifacts/runs/gentf_masked21_supervised22_seed42/` altında.
+
+### 16 Aralık denetimli GenTF model 23 tam OOF
+
+Drive’ın tek dış ZIP’e topladığı beş kat içe aktarıldı. 699.689 OOF ve 299.867 test kimliği, kaydedilmiş etiketler, dosya hash’leri ve 39 token LLR toplamı doğrulandı. Model 23 tek başına **0,836888349** OOF AUC aldı.
+
+Model 21+22 karışımının **0,837339063** AUC’sine karşı, GenTF ağırlığı %60’ta sabitken 21+22+23 **0,837346627** aldı. Eşli fark **+0,000007564**, kazanan kat **4/5**. Kat 0–4 farkları sırasıyla **+0,000024746**, **+0,000002440**, **−0,000003436**, **+0,000014309** ve **+0,000000545**. Artış **+0,000020** eşiğinin altında kaldığından üçüncü tohum seed 7’ye taşınmayacak ve tohum artırma duruyor. İki tohumlu denetimli GenTF korunuyor. Sıradaki deney snapshot’ı hazır büyük CatBoost. Eşli ölçüm ve yerel tahminler `artifacts/runs/gentf_supervised_21_22_23_seed42/` altında.
+
+### 16 Aralık gece koşusu
+
+Ters sıralı GenTF kontrolü seed 42’de **0,837393699**, seed 7’de **0,837389057**. Eşli AUC artışı sabit %60/%40’a karşı sırasıyla **+0,000054636** ve **+0,000029968**, her iki bölünmede **5/5**. Tahminler sabit kabul edildiğinde eşli %95 aralıkları seed 42’de **[+0,000036062, +0,000073211]** ve seed 7’de **[+0,000011527, +0,000048411]**. İki bölünme aynı etiketli satırları puanlıyor. Kimlik ve sıra denetimi `artifacts/runs/overnight_blend_reverse/archive_verification.json`, eşli aralıklar `artifacts/runs/overnight_hybrid/paired_uncertainty.json` altında.
+
+- **Arşiv karışımı.** Seed 42’de öne çıkan %65 sabit karışım, %20 ters sıra ve %15 XGBoost, kontrole karşı **+0,000020229** ve **4/5** aldı. Ağırlıklar sabit tutulduğunda seed 7’de **−0,000015282** ve **2/5** görüldü. [Seed 7 doğrulaması](../artifacts/runs/overnight_blend_reverse/validation.json)
+- **HALNet pilotu.** Seed 7’nin önceden seçilen 0 ve 2. katlarında %10 ek ağırlığın kontrol farkı sırasıyla **+0,000025255** ve **−0,000004689**. İki katın da pozitif olması koşulu sağlanmadı. MPS koşuları her epoch sonunda checkpoint yazdı. [Kat 0](../artifacts/runs/overnight_halnet/seed7_fold0/halnet_metrics.json) · [Kat 2](../artifacts/runs/overnight_halnet/seed7_fold2/halnet_metrics.json)
+- **Hibrit GenTF.** Public bankanın `m038` üyesi, seed 42’de aynı satırlara %10 kat içi normal sıra ağırlığıyla eklendiğinde kontrolün üstüne **+0,000062889** ve **5/5** verdi. Arşiv kimliği ve etiketleri eşleşti. Yayımlanan tarif sekiz saf olasılık epoch’u ve iki epoch `NLL/alan + 0,25 × BCE` ile eğitiyor. Yerel eşli pilot iki kolu aynı sekizinci epoch checkpoint’inden ayırıyor, son epoch’u sabit kullanıyor ve önce seed 42’nin 0 ve 2. katlarını ölçüyor. Pilot ve tam koşu ölçütleri `artifacts/runs/overnight_hybrid/protocol.json` altında. [Public OOF bankası ve yöntem](https://www.kaggle.com/code/dimitriostsiakoulias/s6e12-attrition-26-model-oof-bank-and-stack) · [Yerel eğitim](../src/gentf_hybrid.py)
+
+Hibrit GenTF’nin %10 katkısı mevcut kontrole göre kat 0’da **+0,000017819**, kat 2’de **+0,000019547**. Aynı checkpoint’ten çıkan saf kayıp koluna göre farklar **−0,000016634** ve **+0,000025668**. İki katta da saf kolu geçme koşulu sağlanmadı. [Yerel pilot](../artifacts/runs/overnight_hybrid/seed42_pilot.json)
+
+| Seed 42 tam OOF deneyi | Kontrole eşli fark | Pozitif kat |
+|---|---:|---:|
+| [Düzenlileştirilmiş derinlik 4 CatBoost](../artifacts/runs/overnight_cat4_seed42/blend/metrics.json) | +0,000008662 | 2/5 |
+| [Derinlik 2 XGBoost](../artifacts/runs/overnight_blend_xgb_b4/seed42/metrics.json) | +0,000003492 | 4/5 |
+| [Toplamsal GLM ve dilimli etkileşimler](../artifacts/runs/overnight_glm_seed42/blend/metrics.json) | +0,000004970 | 3/5 |
+| [Toplamsal GLM ve yumuşak etkileşimler](../artifacts/runs/overnight_glm_smooth_seed42/blend/metrics.json) | +0,000004996 | 3/5 |
+| [İş-yaşam dengesi artığıyla LightGBM değişimi](../artifacts/runs/overnight_wlb_seed42/comparison.json) | −0,000003938 | 2/5 |
+
+Tam veriyle eğitilen GenTF model 21+22 ve RealMLP’nin 299.867 test tahmini doğrulandı. Beş kat ortalamalarıyla Spearman sırasıyla **0,999431** ve **0,999094**. Bu ölçüm test sırasının tutarlılığına ait. [GenTF karşılaştırması](../artifacts/runs/overnight_full/comparison.json) · [RealMLP karşılaştırması](../artifacts/runs/overnight_full/realmlp_comparison.json)
+
+07.30 durum kaydında büyük CatBoost’un ilk dış katında üç iç katın ölçümü tamamlanmıştı. Dördüncü iç kat birkaç saniye sonra bitti. 09.14 kontrolünde beşinci iç kat 3.271/10.000 turdaydı ve checkpoint günceldi. İlk dört iç katta 5.000 tur en yüksek AUC’yi verdi. Bu aşamada büyük CatBoost için dış OOF ölçümü oluşmadı. [07.30 durum kaydı](../artifacts/runs/overnight_hybrid/status.json)
+
+### 16 Aralık büyük CatBoost GPU tam OOF
+
+Colab L4 ZIP’inden beş kat içe aktarıldı. Veri ve dosya SHA-256 değerleri, 699.689 OOF kimliği ve etiketi ile 299.867 test kimliğinin sırası doğrulandı. GPU kat 0 karşılaştırma için 5.000 ağaçla sabitlendi. Kat 1–4’te 5.000, 7.500 ve 10.000 turun iç kat ortalamaları karşılaştırıldı. Dört katın tamamı 5.000 turu seçti. Kat 0’da GPU AUC **0,836533720**, CPU AUC **0,836476287** ve eşli fark **+0,000057434**. [CPU–GPU karşılaştırması](../artifacts/runs/catboost_large_gpu_seed42_folds/cpu_gpu_fold0.json)
+
+Tek GPU modeli **0,836276044** OOF AUC aldı. Arşivdeki CatBoost üyesine karşı kazanç **+0,000678395** ve **5/5** kat. Karışımlar için kontrol, kat içinde normal sıra dönüşümüyle hesaplanan ters sıralı GenTF adayı (**0,837393699**).
+
+| Seed 42 karışımı | OOF AUC | Kontrole fark | Pozitif kat |
+|---|---:|---:|---:|
+| %10 GPU CatBoost ekle | 0,837404831 | +0,000011131 | 4/5 |
+| %25 GPU CatBoost ekle | 0,837370505 | −0,000023195 | 1/5 |
+| %50 GPU CatBoost ekle | 0,837176784 | −0,000216915 | 0/5 |
+| Mevcut CatBoost üyesini değiştir | 0,837406563 | +0,000012864 | 4/5 |
+
+En yüksek artış, kullanılan **+0,000020** geçiş eşiğinin altında kaldı. CatBoost mevcut finalist karışımını değiştirmedi ve seed 7’ye taşınmadı. Beş katın ayrı metrikleri, birleşik OOF ve test tahminleri ile doğrulanan yerel tek-model CSV’si koşu klasöründe. [Tam ölçümler](../artifacts/runs/catboost_large_gpu_seed42_screen/metrics.json)
+
+### 16 Aralık yerel artefakt karışımı
+
+Yerel arşivden 12 üye kullanıldı. OOF skorları her doğrulama katının kendi içinde normal sıralara dönüştürüldü. Kat içi ağırlıklar sabit tutuldu. Seed 42’de 36 tarif ölçüldü. Tam seed 7 OOF’u bulunan 15 tarif arasındaki seed 42 seçimi, ikinci bölünmeye aynı ağırlıklarla taşındı. Test karışımlarında seed 42 tahminleri ve örnek gönderim sırası kullanıldı.
+
+| Tarif | Seed 42 OOF | Kontrole fark | Pozitif kat | Seed 7 OOF | Kontrole fark | Pozitif kat |
+|---|---:|---:|---:|---:|---:|---:|
+| Ters sıralı GenTF kontrolü | 0,837393699 | | | 0,837389057 | | |
+| %90 kontrol, %10 XGBoost değer hedef kodlaması | 0,837405179 | +0,000011479 | 5/5 | 0,837395400 | +0,000006343 | 3/5 |
+| %85 kontrol ve altı arşiv üyesi | 0,837415348 | +0,000021648 | 5/5 | | | |
+
+Altı üyeli ekin toplam ağırlıkları **%3,75 GPU CatBoost**, **%2,25 düzenlileştirilmiş CatBoost**, **%3 B4 XGBoost**, **%3 yumuşak etkileşimli GLM**, **%1,5 GenTF model 23** ve **%1,5 maskeli GenTF**. Seed 42 geçiş ölçütünü karşıladı. Altı üyenin seed 7 arşivi eksik. %10 XGBoost iki bölünmede de pozitif birleşik fark verdi ve iki bölünmeli **+0,000020, en az 4/5 kat** ölçütünü karşılayamadı. [Seed 42 ölçümleri](../artifacts/runs/artifact_blend_20261216/discovery.json) · [Seed 7 ölçümleri](../artifacts/runs/artifact_blend_20261216/validation.json)
+
+İki yerel CSV de 299.867 test kimliğini örnek gönderim sırasıyla içeriyor. Tarifler, kaynak hash’leri ve kat bazında AUC farkları koşu dizininde kayıtlı. [Altı üyeli ek CSV](../artifacts/runs/artifact_blend_20261216/diverse_15/submission.csv) · [%10 XGBoost CSV](../artifacts/runs/artifact_blend_20261216/xgb_10/submission.csv) · [Çalıştırıcı](../src/artifact_blend.py)
+
+Altı üyeli ek içeren CSV, 16 Aralık 2026’da **59965903** numarasıyla Kaggle’a gönderildi ve **0,83858 public ROC AUC** aldı. Önceki en iyi gönderime (**59869824**) fark **+0,00001**. İstanbul saatiyle 15.34’te sıra **609 / 1.933**, ilk 10 eşiği **0,83914**. [Kaggle gönderimleri](https://www.kaggle.com/competitions/playground-series-s6e12/submissions) · [Public sıralama](https://www.kaggle.com/competitions/playground-series-s6e12/leaderboard)
+
+### 16 Aralık public artefakt taraması
+
+Public üyelerin her biri, **0,837415348** seed 42 OOF AUC’li 59965903 karışımına **%10** sabit ağırlıkla ayrı ayrı eklendi. Normal sıra dönüşümü kendi doğrulama katında hesaplandı. Aynı seed ile 5 ve 10 kat kullanan dosyalar arasında eğitim kapsamı değiştiğinden bu ön ölçüme yalnız tek bölünmeli 5 kat üyeleri alındı. Public banka ve test dosyası puanları, yerel eşli AUC’den ayrı tutuldu.
+
+| Public üye | Tek OOF AUC | Yerel karışım AUC | Eşli fark | Pozitif kat |
+|---|---:|---:|---:|---:|
+| Dimitrios ters sıralı GenTF `m019` | 0,835333514 | 0,837484379 | +0,000069032 | 5/5 |
+| Dimitrios hibrit ters sıralı GenTF `m038` | 0,836406941 | 0,837475667 | +0,000060319 | 5/5 |
+| Dimitrios sürücüden başlayan GenTF `m018` | 0,835816739 | 0,837461267 | +0,000045919 | 5/5 |
+| GIRAFFE HybGen 1M Field-LLR | 0,837091388 | 0,837456610 | +0,000041263 | 5/5 |
+| GIRAFFE v4 nested | 0,837369998 | 0,837449271 | +0,000033923 | 5/5 |
+| GIRAFFE HybGen 1M ortalama | 0,836584510 | 0,837444041 | +0,000028693 | 5/5 |
+| Georgy sabit turlu GLMBoost | 0,836891762 | 0,837433307 | +0,000017960 | 5/5 |
+| Subodh GenTF D320, 20 epoch | 0,836883664 | 0,837425523 | +0,000010175 | 5/5 |
+| Subodh sığ XGBoost, değer/token TE | 0,836563515 | 0,837424696 | +0,000009348 | 4/5 |
+
+Dimitrios’un 9 ve Georgy’nin 8 üyesinin OOF/test kimlikleri ile kat bazında yayımlanan AUC’leri eşleşti. Dimitrios’un yayımlanan hedef etiketleri de doğrulandı. `m019` ve `m038` için yayımlanan eğitim ayarları ikinci bölünmede ölçülmedi. `m038` iki EMA checkpoint’ini birleştiriyor. En iyi checkpoint seçiminin etiket kapsamı ayrıca doğrulanmalı. Georgy’nin GLMBoost kolu 2.440 sabit tur kullanıyor. [Dimitrios bankası](https://www.kaggle.com/datasets/dimitriostsiakoulias/s6e12-attrition-oof-test-predictions) · [Georgy bankası](https://www.kaggle.com/datasets/georgymamarin/s6e12-oof-test-predictions-16-models-one-split) · [Dimitrios yerel metrikleri](../artifacts/runs/public_artifact_screen_20261216/dimitrios_screen.json) · [Georgy yerel metrikleri](../artifacts/runs/public_artifact_screen_20261216/georgy_screen.json)
+
+GIRAFFE Field-LLR çiftinin SHA-256 değerleri ve tek-model AUC’si yayınla eşleşti. NPY’lerde kimlik ve kat sütunu bulunmadığı için hizalama, yayıncının train/test CSV sıra sözleşmesine dayanıyor. İki tek-sıra HybGen çıktısının AUC’si manifestten yaklaşık 0,000003 düşük çıktı. Ön eğitim, train ve test özelliklerini etiket kullanmadan bir araya getiriyor. Nested GIRAFFE dosyası 5 katlı bir üst karışım olarak etiketlenmiş. Kaynaktaki üç HierBoost üyesi 10 kat kullanıyor. Subodh’un daraltılmış altı kolonluk taramasında train ve test kimlikleri eşleşti. Yayımlanan 18 üyede tek ve çok bölünmeli kollar var. [GIRAFFE bankası](https://www.kaggle.com/datasets/superduperspacezebra/s6e12-giraffe-pure-oof-bank) · [Subodh bankası](https://www.kaggle.com/datasets/subodhdahal/s6e12-oof-18-models) · [Yerel GIRAFFE metrikleri](../artifacts/runs/public_artifact_screen_20261216/giraffe_screen.json) · [Yerel Subodh metrikleri](../artifacts/runs/public_artifact_screen_20261216/subodh_screen.json)
+
+Jinusun’un kaynakları belirtilen dört public test CSV’si dosya hash’leriyle doğrulandı. Bu dört çıktı arasındaki Spearman **0,999823–0,999978**. Güncel **0,83907** zincirindeki Kalidenaiarys ve Busyaprime, kaynaklarında varsayılan tahminin GoodPJW Part 4 V24’ten geldiğini gösteriyor. GIRAFFE v4’ün public CSV’si de paylaşılan taban tahminlerine sıra düzeltmesi ekliyor. Ham HybGen Field-LLR ayrı bir adaydır ve GoodPJW 0,83906 CSV’siyle test Spearman’ı **0,998097**. [Jinusun dosya ve kaynak listesi](https://www.kaggle.com/datasets/jinusun/s6e12-credited-partner-files) · [GoodPJW](https://www.kaggle.com/code/goodpjw2008/s6e12-part-4-265-oof-gentf-bag-lb-0-83907) · [Busyaprime kat denetimi](https://www.kaggle.com/code/busyaprime/lb-0-83907-41-ten-fold-oofs-inflate-your-cv)
+
+**Kaggle sonucu.** %90 yerel 59965903 karışımı ile %10 Dimitrios `m019`, **59966589** numarasıyla gönderildi. Seed 42 OOF AUC **0,837484379**, eşli kazanç **+0,000069032** ve **5/5** kat. 16 Aralık 2026’da public ROC AUC **0,83864** oldu ve önceki en iyi skor **0,83858**’i **+0,00006** geçti. İstanbul saatiyle 15.56’da sıra **585 / 1.933**, ilk 10 eşiği **0,83914**. [Kaggle gönderimleri](https://www.kaggle.com/competitions/playground-series-s6e12/submissions) · [Public sıralama](https://www.kaggle.com/competitions/playground-series-s6e12/leaderboard) · [Yerel OOF ve kaynak kimlikleri](../artifacts/runs/public_m019_10_seed42/metrics.json)

@@ -17,11 +17,22 @@ Kaggle yarışması, her test kimliği için `attrition` olasılığı istiyor. 
 
 GitHub kopyası kodu, notebook'ları ve seçili sonuç özetlerini içerir. Yarışma CSV'leri, satır bazlı tahminler ve model dosyaları yerel çalışma klasöründe saklanır. Deney notlarında bunların yerel yolları belirtilir.
 
+## Son durum ve deney kayıtları
+
+16 Aralık 2026 saat 15.56 İstanbul kontrolünde en iyi gönderim **59966589**, **0,83864 public ROC AUC** ve **585 / 1.933** sıra aldı. İlk 10 eşiği **0,83914**, fark **0,00050**. Karışım %90 yerel blend ve %10 Dimitrios ters sıralı GenTF `m019` kullanıyor. [Kaggle sıralaması](https://www.kaggle.com/competitions/playground-series-s6e12/leaderboard) · [Aday ve doğrulama kaydı](logs/final.md)
+
+| Çalışma | Sonuç | Kayıt |
+|---|---|---|
+| Büyük CatBoost GPU ZIP’i | Beş kat doğrulandı. Tek-model seed 42 OOF AUC **0,836276044**. En iyi karışım katkısı **+0,000012864**. | [Deney ve kat sonuçları](logs/research.md#16-aralık-büyük-catboost-gpu-tam-oof) · [GPU süreleri](logs/gpu_budget.md) |
+| Yerel artefakt karışımları | 36 tarif seed 42’de ölçüldü. En iyi yerel tarif **0,837415348** OOF AUC ve **59965903** numarasıyla **0,83858** public AUC aldı. | [Ağırlıklar, seed 7 karşılaştırması ve CSV’ler](logs/research.md#16-aralık-yerel-artefakt-karışımı) |
+| Public artefakt taraması | Dört bankadan 29 üye ölçüldü. %10 `m019` katkısı seed 42’de **+0,000069032** ve **5/5** kat. | [Kaynaklar, eşli ölçümler ve sınırlar](logs/research.md#16-aralık-public-artefakt-taraması) · [Kaggle taraması](logs/kaggle_watch/latest.md) |
+| `%10 m019` gönderimi | **59966589**, seed 42’de **0,837484379** OOF AUC ve Kaggle’da **0,83864** public AUC. Seed 7 tahmini eksik. | [Koşu metrikleri](artifacts/runs/public_m019_10_seed42/metrics.json) · [Gönderim CSV’si](artifacts/runs/public_m019_10_seed42/submission.csv) |
+
 10 Aralık gece koşusunda 700 tur, 450 tura göre kayıtlı beş katta +0,000065979 ve seed 7'de +0,000052379 OOF ROC AUC kazandırdı. 700 turluk özel Kaggle notebook'u tamamlandı ve gönderim kimlikleri doğrulandı. [Gece çalışma kaydı](logs/overnight.md) · Kaggle v2 metrikleri (`artifacts/runs/kaggle_reference_v2/metrics.json`)
 
-## Ana aday
+## Önceki karışımlar
 
-Ana aday, iki model tohumlu GenTF'yi %60 ve RealMLP içeren temel karışımı %40 normal sıra ağırlığıyla kullanıyor. Seed 42'de **0,837334403**, seed 7'de **0,837358181** OOF ROC AUC aldı. Gönderilmiş kontrole göre kazanç sırasıyla **+0,000242418** ve **+0,000260246**. Her iki bölünmenin beş katında iyileşti. Gönderilen CSV (`submissions/gentf_bag_60_realmlp_blend_40_rank_seed42.csv`) · Finalist karşılaştırması (`artifacts/runs/gentf_bag_seed42/finalists.json`)
+14 Aralık karışımı, iki model tohumlu GenTF'yi %60 ve RealMLP içeren temel karışımı %40 normal sıra ağırlığıyla kullanıyor. Seed 42'de **0,837334403**, seed 7'de **0,837358181** OOF ROC AUC aldı. Gönderilmiş kontrole göre kazanç sırasıyla **+0,000242418** ve **+0,000260246**. Her iki bölünmenin beş katında iyileşti. Gönderilen CSV (`submissions/gentf_bag_60_realmlp_blend_40_rank_seed42.csv`) · Finalist karşılaştırması (`artifacts/runs/gentf_bag_seed42/finalists.json`)
 
 Kaggle gönderimi **59854017**, **0,83851 public ROC AUC** aldı. Önceki en iyi skordan artış **+0,00021**. 14 Aralık 2026, 10.40 İstanbul saati kontrolünde sıra **552 / 1.721** ve ilk 10 eşiği **0,83910**. [Public sıralama](https://www.kaggle.com/competitions/playground-series-s6e12/leaderboard)
 
@@ -122,14 +133,57 @@ python src/fixed_order_experiment.py prepare artifacts/runs/.fixed_order_colab/f
 
 Ortamlar arasında deney taşırken model ayarlarını, paket sürümlerini, kat dosyasını ve tahminleri birlikte sakla. OOF ve test dosyalarını yerelde `id` ile birleştir.
 
-### Kaggle takibi
+### Eşli yığın ve yeni üyeler
 
-macOS kullanıcı görevi Discussion ve Code'u İstanbul saatiyle **03.00, 06.00, 10.00, 14.00, 19.00 ve 23.00**'te kontrol eder. Öncelikli forum başlıklarının yorumlarından deney fikirleri, seçili notebook kaynaklarından yöntem ve sayısal ayarlar çıkarır. Yerel Kaggle CLI oturumunu kullanır ve **1 Ocak 2027, 02.59** yarışma kapanışından sonra yeni sorgu yapmaz. Mac kullanıcı oturumu açıkken çalışır. Güncel takip raporu (`logs/kaggle_watch/latest.md`)
+Arşivdeki OOF tahminleriyle CPU ön ölçümü al. Kat dosyaları bu komutlarda salt okunur. GenTF, TabM ve CatBoost eğitimleri için ayrıca `torch`, `pytabkit==1.7.3` ve `catboost==1.2.10` kur.
 
 ```bash
-python3 src/watch_kaggle.py
-launchctl print "gui/$(id -u)/local.kaggle.s6e12.watch"
+python src/stack.py --mode screen --seed 42 --output-dir artifacts/runs/stack_screen_seed42
+python src/stack.py --mode screen --seed 7 --output-dir artifacts/runs/stack_screen_seed7
 ```
+
+Sonuç seçimi için `--mode strict` ve her üyenin `oof`, `test`, `calibration` yollarını belirten bir JSON liste kullan. Üye adı `name`, isteğe bağlı skor alanı `key` olarak verilir. Field-LLR denemesinde `key` değeri `field_llr` olur. Üye ekleme deneyinde `--control-run` ile aynı yöntemleri içeren eksiltme koşusunu göster. `calibration/foldN` çıktısını GenTF için `src/gentf.py --kind calibration`, tabular üyeler için `src/tabular_members.py --kind calibration` üretir. Birden fazla GenTF tohumu için izole çıktıları `src/gentf_experiment.py calibrate` ile birleştir.
+
+```bash
+python src/gentf_notebooks.py --colab-input-package artifacts/runs/s6e12-gentf-pilot-inputs.zip
+python src/gentf_experiment.py --seed 42 pilot --fold 0 \
+  --control artifacts/runs/gentf_pilot_control/fold0 \
+  --masked artifacts/runs/gentf_pilot_masked/fold0 \
+  --report artifacts/runs/gentf_pilot_fold0.json
+
+python src/tabular_members.py --model tabm --device mps --seed 42 --fold 0 \
+  --stop-after-epoch 1 --output-dir artifacts/runs/tabm_seed42_folds/fold0
+```
+
+GenTF GPU koşularını Colab’da çalıştır. Seed 42 maskeli GenTF ve denetimli model 23’ün beş katı tamamlandı. Model 23’ün katkısı +0,000020 eşiğinin altında kaldı. [Model 23 notebook’u](notebooks/colab/gentf_colab_seed42_model23_all_folds.ipynb)
+
+Drive’daki `S6E12 GenTF Colab/Semi-supervised` klasöründe girdi ZIP’i, `notebooks/`, `runs/` ve `exports/` bulunur. Notebook girdi ZIP’ini ve kayıtlı katları hash ile doğrular, kat başına 20 epoch çalışır ve checkpoint’leri `runs/` altında tutar. Kesinti olursa aynı GPU türü ve çalışma zamanı sürümüyle notebook’u tekrar çalıştır. Tamamlanmış katları doğrulayıp atlar. Her kat biter bitmez sonuç ZIP’i `exports/` altında oluşur.
+
+Sonuç ZIP’lerini açmadan yerelde `artifacts/runs/colab_inbox/` klasörüne koy. Drive kat ZIP’lerini tek bir dış ZIP içinde indirdiyse o dosyayı doğrudan `import-colab` komutuna ver. İçe aktarma, dosya hash’lerini ve OOF/test kimliklerini doğrular, mevcut kat dosyalarını korur.
+
+```bash
+python src/gentf_experiment.py --seed 42 import-colab \
+  artifacts/runs/colab_inbox/seed42_supervised_model23_fold*.zip \
+  --variant supervised --model-seed 23 --output-dir artifacts/runs/gentf_supervised_model23_seed42_folds
+```
+
+`src/gentf_experiment.py assemble` ve `src/tabular_members.py --kind assemble` beş katı birleştirir. Tam eğitim için `--kind full` kullan. `src/final_candidates.py` denetim kaydını ve iki bölünmenin çıktısını doğrulayıp yerel CSV’leri üretir. Yeni aday manifestinde `name`, `seed42`, `seed7` ve tam model dizinlerini içeren `full_models` alanları yer alır. [GPU bütçesi](logs/gpu_budget.md) · [Bağımsız sızıntı denetimi](logs/leak_audit.md)
+
+### Büyük CatBoost Colab koşusu
+
+Tek notebook, Drive’daki mevcut `S6E12 GenTF Colab/Semi-supervised/s6e12-gentf-pilot-inputs.zip` girdisini doğrular. Önce 300 ağaçla GPU süresini ölçer, kat 0’ı CPU karşılaştırması için 5.000 turla çalıştırır, ardından kat 1–4’ü iç katlarda tur seçerek eğitir. Checkpoint’ler ve kat ZIP’leri Drive’daki `S6E12 GenTF Colab/CatBoost GPU/<RUN_NAME>/` altında kalır. GPU belleğine göre eğitim ayarı değişirse yeni bir `RUN_NAME` kullan. [CatBoost Colab notebook’u](notebooks/colab/catboost_large_seed42_gpu_folds_1_to_4.ipynb)
+
+Toplu ZIP’i yerelde içe aktar. CPU kat 0 tamamlanmışsa aynı kimliklerdeki GPU farkı `cpu_gpu_fold0.json` dosyasına yazılır.
+
+```bash
+python src/catboost_gpu.py import-colab artifacts/runs/colab_inbox/catboost_large_gpu_seed42_colab.zip
+```
+
+Colab L4’ün beş katı doğrulandı. Büyük CatBoost tek başına **0,836276044** OOF ROC AUC aldı. Mevcut CatBoost üyesi değiştirildiğinde en yüksek karışım kazancı **+0,000012864** ve **4/5** kat oldu. Artış **+0,000020** eşiğinin altında kaldı. [Deney sonuçları](logs/research.md#16-aralık-büyük-catboost-gpu-tam-oof)
+
+### Kaggle takibi
+
+Bu deney planı sırasında `local.kaggle.s6e12.watch` macOS görevini kapalı tut. Son tarama arşivi `logs/kaggle_watch/latest.md` altında.
 
 ## Sıralamayı nasıl takip edeceğiz?
 

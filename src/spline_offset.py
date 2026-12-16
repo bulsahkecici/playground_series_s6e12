@@ -19,7 +19,7 @@ def spline_offsets(x_fit, y_fit, x_hold, x_test, model_path=None):
 
     outer_model = additive_model(x_fit).fit(x_fit, labels)
     hold_margin = outer_model.decision_function(x_hold)
-    test_margin = outer_model.decision_function(x_test)
+    test_margin = None if x_test is None else outer_model.decision_function(x_test)
     if model_path is not None:
         dump(outer_model, model_path)
     return train_margin, hold_margin, test_margin

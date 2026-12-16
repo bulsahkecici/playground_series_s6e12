@@ -2,6 +2,7 @@
 
 import argparse
 from copy import deepcopy
+import fcntl
 import hashlib
 import json
 from pathlib import Path
@@ -18,6 +19,7 @@ from scipy.stats import rankdata
 from sklearn.metrics import roc_auc_score
 
 from compare_pipelines import cross_fitted_rates, encode_keys
+from experiment import atomic_write
 
 
 SOURCE = "https://www.kaggle.com/code/omralinovtllama/narwhal-beat-gbms-at-their-game-eda-my-halnet?scriptVersionId=380910677"
@@ -166,7 +168,7 @@ class AdditiveLookup(nn.Module):
         return self.intercept + effects.sum(dim=1) + smooth.sum(dim=1) + linear + correction
 
 
-def train_model(inputs, labels, support, seed, device):
+def train_model(inputs, labels, support, seed, device, *, checkpoint=None, fingerprint=None):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     features = tuple(torch.as_tensor(values, device=device) for values in inputs)
@@ -178,7 +180,24 @@ def train_model(inputs, labels, support, seed, device):
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, EPOCHS * steps, eta_min=LEARNING_RATE / 10)
     losses = []
     updates = 0
-    for epoch in range(EPOCHS):
+    accelerator = getattr(torch, device.type) if device.type != "cpu" else None
+    if checkpoint is not None and checkpoint.is_file():
+        saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        if saved["fingerprint"] != fingerprint:
+            raise ValueError(f"{checkpoint}: data or training configuration changed")
+        model.load_state_dict(saved["model"])
+        ema.load_state_dict(saved["ema"])
+        optimizer.load_state_dict(saved["optimizer"])
+        schedule.load_state_dict(saved["schedule"])
+        rng.bit_generator.state = saved["numpy_rng"]
+        torch.set_rng_state(saved["torch_rng"])
+        if accelerator is not None:
+            accelerator.set_rng_state(saved["accelerator_rng"])
+        losses, updates = saved["losses"], saved["updates"]
+        if not 0 < len(losses) <= EPOCHS or updates != len(losses) * steps:
+            raise ValueError(f"{checkpoint}: inconsistent training history")
+        print(f"Resumed HALNet after epoch {len(losses)}/{EPOCHS}", flush=True)
+    for epoch in range(len(losses), EPOCHS):
         model.train()
         total_loss = torch.zeros((), device=device)
         order = torch.as_tensor(rng.permutation(len(labels)), device=device)
@@ -200,6 +219,13 @@ def train_model(inputs, labels, support, seed, device):
         if not np.isfinite(average):
             raise ValueError("Non-finite training loss.")
         losses.append(average)
+        if checkpoint is not None:
+            saved = dict(fingerprint=fingerprint, model=model.state_dict(), ema=ema.state_dict(),
+                         optimizer=optimizer.state_dict(), schedule=schedule.state_dict(),
+                         numpy_rng=rng.bit_generator.state, torch_rng=torch.get_rng_state(),
+                         accelerator_rng=accelerator.get_rng_state() if accelerator is not None else None,
+                         losses=losses, updates=updates)
+            atomic_write(checkpoint, lambda stream: torch.save(saved, stream))
         print(f"Epoch {epoch + 1}/{EPOCHS} train log loss {average:.6f}", flush=True)
     return ema, losses
 
@@ -240,8 +266,14 @@ def run(args):
     evaluate = np.r_[hold, len(labels) + np.arange(len(test_id))] if args.seed == 42 else hold
     fit_inputs, eval_inputs, support, keys = prepare_features(frame, labels, fit, evaluate)
     model_seed = MODEL_SEED + args.fold
+    versions = {"torch": str(torch.__version__), "numpy": np.__version__, "pandas": pd.__version__}
+    code_hashes = {name: sha256(Path(__file__).with_name(name)) for name in
+                   ("halnet_member.py", "compare_pipelines.py")}
+    fingerprint = dict(inputs=hashes, code=code_hashes, versions=versions, seed=args.seed,
+                       model_seed=model_seed, fold=args.fold, device=str(device), threads=args.threads)
     train_started = perf_counter()
-    model, losses = train_model(fit_inputs, labels[fit], support, model_seed, device)
+    model, losses = train_model(fit_inputs, labels[fit], support, model_seed, device,
+                                checkpoint=args.checkpoint, fingerprint=fingerprint)
     train_seconds = perf_counter() - train_started
     predictions = score(model, eval_inputs, device)
     validation = predictions[:len(hold)]
@@ -258,7 +290,7 @@ def run(args):
         "te_smoothing": TE_SMOOTHING, "inner_folds": INNER_FOLDS, "keys": keys,
         "pairs": [{"fields": pair, "reason": reason} for pair, reason in PAIR_REASONS.items()],
         "train_loss_by_epoch": losses, "train_seconds": train_seconds, "seconds": perf_counter() - start,
-        "input_sha256": hashes, "versions": {"torch": str(torch.__version__), "numpy": np.__version__, "pandas": pd.__version__},
+        "input_sha256": hashes, "code_sha256": code_hashes, "versions": versions,
     }
     args.output_dir.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=f".{args.output_dir.name}-", dir=args.output_dir.parent) as temporary:
@@ -286,10 +318,17 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda", "mps"), default="auto")
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--checkpoint", type=Path, help="Save and resume after each completed epoch")
     args = parser.parse_args()
     if args.threads < 1:
         parser.error("--threads must be positive")
-    run(args)
+    if args.checkpoint is None:
+        run(args)
+    else:
+        args.checkpoint.parent.mkdir(parents=True, exist_ok=True)
+        with args.checkpoint.with_suffix(args.checkpoint.suffix + ".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            run(args)
 
 
 if __name__ == "__main__":
